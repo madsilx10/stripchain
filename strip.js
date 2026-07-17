@@ -1,7 +1,7 @@
 const { ethers } = require('ethers');
 const fs = require('fs');
 const https = require('https');
-const crypto = require('crypto');
+const { Ed25519PublicKey } = require('@mysten/sui/keypairs/ed25519');
 
 const WALLET_FILE = 'wallet.txt';
 const OUTPUT_FILE = 'generated.txt';
@@ -40,10 +40,9 @@ function getWallet(address) {
 function suiAddress(base64PubKey) {
   try {
     const pubBytes = Buffer.from(base64PubKey, 'base64');
-    const input = Buffer.concat([Buffer.from([0x00]), pubBytes]);
-    const hash = crypto.createHash('sha3-256').update(input).digest('hex');
-    return '0x' + hash;
-  } catch {
+    const pubKey = new Ed25519PublicKey(pubBytes);
+    return pubKey.toSuiAddress();
+  } catch (e) {
     return base64PubKey;
   }
 }
