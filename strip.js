@@ -4,7 +4,7 @@ const https = require('https');
 const crypto = require('crypto');
 
 const WALLET_FILE = 'wallet.txt';
-const OUTPUT_FILE = 'generated_wallets.txt';
+const OUTPUT_FILE = 'generated.txt';
 const DELAY_MS = 2000;
 
 const UA = 'Mozilla/5.0 (Linux; Android 13; Infinix X6833B Build/TP1A.220624.014) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.46 Mobile Safari/537.36';
