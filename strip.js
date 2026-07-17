@@ -1,6 +1,7 @@
 const { ethers } = require('ethers');
 const fs = require('fs');
 const https = require('https');
+const crypto = require('crypto');
 
 const WALLET_FILE = 'wallet.txt';
 const OUTPUT_FILE = 'generated_wallets.txt';
@@ -36,22 +37,23 @@ function getWallet(address) {
   });
 }
 
+function suiAddress(base64PubKey) {
+  try {
+    const pubBytes = Buffer.from(base64PubKey, 'base64');
+    const input = Buffer.concat([Buffer.from([0x00]), pubBytes]);
+    const hash = crypto.createHash('sha3-256').update(input).digest('hex');
+    return '0x' + hash;
+  } catch {
+    return base64PubKey;
+  }
+}
+
 function formatWallet(data) {
   const chains = [
-    ['ETH',       data.ethereumPublicKey],
-    ['SOL',       data.solanaPublicKey],
-    ['BTC',       data.bitcoinPublicKey],
-    ['SUI',       data.suiPublicKey],
-    ['EDDSA',     data.eddsaPublicKey],
-    ['ECDSA',     data.ecdsaPublicKey],
-    ['APTOS',     data.aptosEddsaPublicKey],
-    ['STELLAR',   data.stellarPublicKey],
-    ['DOGE',      data.dogecoinTestnetPublicKey || data.dogecoinMainnetPublicKey],
-    ['ALGORAND',  data.algorandEddsaPublicKey],
-    ['RIPPLE',    data.rippleEddsaPublicKey],
-    ['CARDANO',   data.cardanoPublicKey],
-    ['POLKADOT',  data.polkadotPublicKey],
-    ['ICP',       data.icpPublicKey],
+    ['ETH', data.ethereumPublicKey],
+    ['SOL', data.solanaPublicKey],
+    ['BTC', data.bitcoinPublicKey],
+    ['SUI', data.suiPublicKey ? suiAddress(data.suiPublicKey) : null],
   ];
 
   const lines = [`# identity: ${data.identity}`];
